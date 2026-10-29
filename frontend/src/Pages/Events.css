@@ -1,0 +1,47 @@
+/* =========================================================
+   CAMPUS CONNECT - EVENTS MODULE STYLES
+========================================================= */
+.events-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.events-hero {
+  background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+  color: #ffffff;
+  padding: 32px 36px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.events-hero h1 {
+  color: #ffffff;
+  font-size: 1.85rem;
+  margin-bottom: 6px;
+}
+
+.events-hero p {
+  color: #e0e7ff;
+  font-size: 0.95rem;
+  max-width: 600px;
+}
+
+.events-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 24px;
+}

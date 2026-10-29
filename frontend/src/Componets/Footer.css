@@ -1,0 +1,90 @@
+/* =========================================================
+   CAMPUS CONNECT - MODERN FOOTER STYLES
+========================================================= */
+.cc-footer {
+  background: #0f172a;
+  color: #94a3b8;
+  padding: 64px 32px 32px;
+  border-top: 1px solid #1e293b;
+  margin-top: auto;
+}
+
+.cc-footer-container {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+}
+
+.cc-footer-brand h2 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cc-footer-brand p {
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  max-width: 380px;
+  margin-top: 12px;
+}
+
+.cc-footer-col h4 {
+  color: #ffffff;
+  font-size: 1rem;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.cc-footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-footer-links a {
+  color: #94a3b8;
+  font-size: 0.88rem;
+  transition: all var(--transition-fast);
+}
+
+.cc-footer-links a:hover {
+  color: #ffffff;
+  padding-left: 4px;
+}
+
+.cc-footer-bottom {
+  max-width: 1300px;
+  margin: 48px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #64748b;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .cc-footer-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cc-footer-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .cc-footer {
+    padding: 40px 20px 24px;
+  }
+}

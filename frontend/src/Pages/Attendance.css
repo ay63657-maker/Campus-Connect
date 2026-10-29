@@ -1,0 +1,178 @@
+/* =========================================================
+   CAMPUS CONNECT - ATTENDANCE MODULE STYLES
+========================================================= */
+.attendance-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.attendance-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  color: #ffffff;
+  padding: 32px 36px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.attendance-header h1 {
+  color: #ffffff;
+  font-size: 1.85rem;
+  margin-bottom: 6px;
+}
+
+.attendance-header p {
+  color: #bfdbfe;
+  font-size: 0.95rem;
+  max-width: 580px;
+}
+
+/* Overview Summary Row */
+.attendance-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.summary-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.summary-icon-box.green { background: #dcfce7; color: #15803d; }
+.summary-icon-box.blue { background: #dbeafe; color: #1d4ed8; }
+.summary-icon-box.amber { background: #fef3c7; color: #b45309; }
+.summary-icon-box.red { background: #ffe4e6; color: #be123c; }
+
+.summary-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.summary-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Subject Attendance Grid */
+.attendance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.subject-att-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+  position: relative;
+}
+
+.subject-att-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-md);
+}
+
+.subject-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.subject-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.student-tag {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.percentage-badge {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.percentage-badge.good { color: #15803d; }
+.percentage-badge.warning { color: #b45309; }
+.percentage-badge.danger { color: #be123c; }
+
+/* Progress Bar */
+.att-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.att-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.6s ease;
+}
+
+.att-progress-fill.good { background: linear-gradient(90deg, #10b981, #059669); }
+.att-progress-fill.warning { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.att-progress-fill.danger { background: linear-gradient(90deg, #f43f5e, #be123c); }
+
+.att-stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.att-status-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.att-status-pill.good { background: #dcfce7; color: #15803d; }
+.att-status-pill.warning { background: #fef3c7; color: #b45309; }
+.att-status-pill.danger { background: #ffe4e6; color: #be123c; }

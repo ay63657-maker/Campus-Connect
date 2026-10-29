@@ -1,0 +1,303 @@
+/* =========================================================
+   CAMPUS CONNECT - MODERN NAVBAR STYLES
+========================================================= */
+.cc-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 32px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+}
+
+.cc-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cc-brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: 0 8px 16px -4px rgba(79, 70, 229, 0.4);
+  transition: transform var(--transition-normal);
+}
+
+.cc-nav-brand:hover .cc-brand-icon {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.cc-brand-details h1 {
+  font-size: 1.25rem;
+  margin: 0;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.cc-brand-details span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  display: block;
+}
+
+/* Nav Links */
+.cc-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.cc-nav-item:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.cc-nav-item.active {
+  color: var(--primary);
+  background: var(--primary-light);
+  font-weight: 700;
+}
+
+/* Navbar Right Controls */
+.cc-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cc-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  position: relative;
+  transition: all var(--transition-fast);
+}
+
+.cc-icon-btn:hover {
+  background: #ffffff;
+  color: var(--primary);
+  border-color: var(--border-focus);
+  transform: translateY(-1px);
+}
+
+.cc-notify-bubble {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent-rose);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* User Profile Badge */
+.cc-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 6px;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.cc-profile-pill:hover {
+  background: #ffffff;
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-sm);
+}
+
+.cc-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.cc-avatar.faculty {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.cc-avatar.admin {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.cc-user-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.cc-user-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.cc-role-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Dropdown Menu */
+.cc-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  padding: 8px;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.cc-dropdown-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.cc-dropdown-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+}
+
+.cc-dropdown-item:hover {
+  background: var(--bg-card-subtle);
+  color: var(--primary);
+}
+
+.cc-dropdown-item.danger {
+  color: var(--accent-rose);
+}
+
+.cc-dropdown-item.danger:hover {
+  background: #ffe4e6;
+}
+
+/* Auth Buttons */
+.cc-btn-login {
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+
+.cc-btn-login:hover {
+  background: var(--primary-light);
+}
+
+.cc-btn-signup {
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--primary);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+}
+
+.cc-btn-signup:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* Mobile Toggle */
+.cc-mobile-toggle {
+  display: none;
+  font-size: 1.4rem;
+  background: none;
+  color: var(--text-primary);
+  padding: 4px;
+}
+
+@media (max-width: 992px) {
+  .cc-nav-links {
+    display: none;
+  }
+  .cc-mobile-toggle {
+    display: block;
+  }
+  .cc-navbar {
+    padding: 0 16px;
+  }
+  .cc-user-meta {
+    display: none;
+  }
+}

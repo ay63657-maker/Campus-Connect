@@ -1,0 +1,111 @@
+/* =========================================================
+   CAMPUS CONNECT - ADMIN MANAGE PLACEMENTS STYLES
+========================================================= */
+.manage-placements-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.manage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  padding: 24px 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.manage-header h1 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+.manage-header p {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.add-drive-btn {
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.add-drive-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* Placements Table */
+.placements-table-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.placements-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.placements-table th {
+  background: var(--bg-card-subtle);
+  padding: 14px 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+}
+
+.placements-table td {
+  padding: 16px 20px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.placements-table tr:hover {
+  background: #f8fafc;
+}
+
+.action-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon-edit {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.btn-icon-delete {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: #ffe4e6;
+  color: #be123c;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
