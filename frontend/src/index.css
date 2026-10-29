@@ -216,6 +216,7 @@ input:focus, select:focus, textarea:focus {
   z-index: 1000;
   padding: 20px;
   animation: fadeIn 0.2s ease-out;
+  overflow-y: auto;
 }
 
 @keyframes fadeIn {

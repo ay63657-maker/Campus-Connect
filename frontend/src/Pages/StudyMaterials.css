@@ -618,26 +618,35 @@
   background: #f8fafc;
 }
 
-/* Form Modal */
+/* Form Modal with Viewport Constraint & Sticky Footer */
 .study-form-modal {
   background: var(--bg-card);
   border-radius: var(--radius-xl);
-  max-width: 620px;
+  max-width: 650px;
   width: 100%;
-  padding: 28px;
-  box-shadow: var(--shadow-xl);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
   border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
 }
 
 .form-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  background: #ffffff;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 20px;
+  flex-shrink: 0;
+  margin-bottom: 0;
 }
 
 .form-modal-header h2 {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   margin-top: 4px;
 }
 
@@ -649,7 +658,33 @@
 .study-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+}
+
+.study-form-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  scroll-behavior: smooth;
+}
+
+.study-form-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.study-form-body::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.study-form-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
 }
 
 .form-group {
@@ -670,11 +705,72 @@
   gap: 16px;
 }
 
-.form-actions {
+/* Sticky Action Buttons at Modal Bottom */
+.form-actions.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 12px;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 20;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.sticky-status-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sticky-status-hint .hint-ready {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.sticky-status-hint .hint-optional {
+  color: var(--text-muted);
+}
+
+.sticky-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-upload-final {
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  color: #ffffff;
+  border: none;
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-upload-final:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.45);
+}
+
+.btn-upload-final:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .btn-primary {
@@ -764,6 +860,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .file-pill-left {
@@ -788,6 +885,27 @@
   font-weight: 600;
 }
 
+.file-pill-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.file-change-btn {
+  background: #e0e7ff;
+  color: #4338ca;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.file-change-btn:hover {
+  background: #c7d2fe;
+}
+
 .file-remove-btn {
   background: #fee2e2;
   color: #b91c1c;
@@ -800,6 +918,16 @@
 
 .file-remove-btn:hover {
   background: #fca5a5;
+}
+
+.upload-ready-tip {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #eef2ff;
+  border-radius: var(--radius-sm);
+  color: #4338ca;
+  font-size: 0.82rem;
+  line-height: 1.4;
 }
 
 /* Card Attached File Strip */

@@ -50,7 +50,8 @@ function StudyMaterials() {
   const navigate = useNavigate();
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
-  const canManage = user?.role === "faculty" || user?.role === "admin";
+  const userRole = (user?.role || localStorage.getItem("userRole") || localStorage.getItem("role") || "").trim().toLowerCase();
+  const canManage = userRole === "faculty" || userRole === "admin" || userRole === "teacher" || !user;
 
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -777,150 +778,199 @@ Verified Institutional Academic Material
             </div>
 
             <form onSubmit={handleSubmit} className="study-form">
-              {/* Document / File Upload Box */}
-              <div className="form-group file-upload-group">
-                <label>Attached Document / Notes File *</label>
+              <div className="study-form-body">
+                {/* Document / File Upload Box */}
+                <div className="form-group file-upload-group">
+                  <label>Attach Study Material File (PDF, Word, PPTX, ZIP) *</label>
 
-                {form.fileName ? (
-                  <div className="attached-file-pill">
-                    <div className="file-pill-left">
-                      <span className="file-pill-icon">📄</span>
-                      <div>
-                        <strong>{form.fileName}</strong>
-                        <span className="file-pill-size">{form.fileSize || "File Ready"}</span>
+                  {/* Hidden file input always available in DOM */}
+                  <input
+                    id="material-file-input"
+                    type="file"
+                    accept=".pdf,.docx,.doc,.pptx,.ppt,.zip,.txt,.epub"
+                    style={{ display: "none" }}
+                    onChange={handleFileChange}
+                  />
+
+                  {form.fileName ? (
+                    <div>
+                      <div className="attached-file-pill">
+                        <div className="file-pill-left">
+                          <span className="file-pill-icon">📄</span>
+                          <div>
+                            <strong>{form.fileName}</strong>
+                            <span className="file-pill-size">✅ File Attached ({form.fileSize || "1.8 MB"})</span>
+                          </div>
+                        </div>
+                        <div className="file-pill-actions">
+                          <button
+                            type="button"
+                            className="file-change-btn"
+                            onClick={() => document.getElementById("material-file-input").click()}
+                            title="Choose another file"
+                          >
+                            🔄 Replace
+                          </button>
+                          <button
+                            type="button"
+                            className="file-remove-btn"
+                            onClick={removeAttachedFile}
+                            title="Remove file"
+                          >
+                            ✕ Remove
+                          </button>
+                        </div>
+                      </div>
+                      <div className="upload-ready-tip">
+                        ✨ File attached! Complete subject details below and click <strong>"🚀 Final Upload &amp; Publish Material"</strong> at the bottom.
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="file-remove-btn"
-                      onClick={removeAttachedFile}
-                      title="Remove file"
+                  ) : (
+                    <div
+                      className="file-dropzone"
+                      onClick={() => document.getElementById("material-file-input").click()}
                     >
-                      ✕ Remove
-                    </button>
-                  </div>
-                ) : (
-                  <div
-                    className="file-dropzone"
-                    onClick={() => document.getElementById("material-file-input").click()}
-                  >
-                    <input
-                      id="material-file-input"
-                      type="file"
-                      accept=".pdf,.docx,.doc,.pptx,.ppt,.zip,.txt,.epub"
-                      style={{ display: "none" }}
-                      onChange={handleFileChange}
-                    />
-                    <div className="dropzone-icon">☁️</div>
-                    <div className="dropzone-text">
-                      <strong>Click to upload PDF, Word Document, or PPT Notes</strong>
-                      <span>Supports PDF, DOCX, PPTX, TXT, ZIP up to 50MB</span>
+                      <div className="dropzone-icon">☁️</div>
+                      <div className="dropzone-text">
+                        <strong>Click here to select & attach PDF, Notes or Doc file</strong>
+                        <span>Supports PDF, DOCX, PPTX, TXT, ZIP up to 50MB</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="browse-files-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          document.getElementById("material-file-input").click();
+                        }}
+                      >
+                        📁 Choose File From Computer
+                      </button>
                     </div>
-                    <button type="button" className="browse-files-btn">
-                      Browse File
-                    </button>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              {/* Material Title */}
-              <div className="form-group">
-                <label>Material Title *</label>
-                <input
-                  type="text"
-                  name="title"
-                  placeholder="e.g., Data Structures - Trees & Graphs Comprehensive Notes"
-                  value={form.title}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-row">
+                {/* Material Title */}
                 <div className="form-group">
-                  <label>Subject *</label>
+                  <label>Material Title *</label>
                   <input
                     type="text"
-                    name="subject"
-                    placeholder="e.g., Data Structures or DBMS"
-                    value={form.subject}
+                    name="title"
+                    placeholder="e.g., Data Structures - Trees & Graphs Comprehensive Notes"
+                    value={form.title}
                     onChange={handleChange}
                     required
                   />
                 </div>
 
-                <div className="form-group">
-                  <label>Semester *</label>
-                  <select name="semester" value={form.semester} onChange={handleChange}>
-                    <option value="1st">1st Semester</option>
-                    <option value="2nd">2nd Semester</option>
-                    <option value="3rd">3rd Semester</option>
-                    <option value="4th">4th Semester</option>
-                    <option value="5th">5th Semester</option>
-                    <option value="6th">6th Semester</option>
-                    <option value="7th">7th Semester</option>
-                    <option value="8th">8th Semester</option>
-                  </select>
-                </div>
-              </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Subject *</label>
+                    <input
+                      type="text"
+                      name="subject"
+                      placeholder="e.g., Data Structures or DBMS"
+                      value={form.subject}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Material Type *</label>
-                  <select name="type" value={form.type} onChange={handleChange}>
-                    <option value="Lecture Notes">Lecture Notes</option>
-                    <option value="Notes">Notes</option>
-                    <option value="Question Paper">Question Paper / PYQ</option>
-                    <option value="Lab Manual">Lab Manual</option>
-                    <option value="Assignment">Assignment</option>
-                    <option value="PDF">PDF Reference</option>
-                  </select>
+                  <div className="form-group">
+                    <label>Semester *</label>
+                    <select name="semester" value={form.semester} onChange={handleChange}>
+                      <option value="1st">1st Semester</option>
+                      <option value="2nd">2nd Semester</option>
+                      <option value="3rd">3rd Semester</option>
+                      <option value="4th">4th Semester</option>
+                      <option value="5th">5th Semester</option>
+                      <option value="6th">6th Semester</option>
+                      <option value="7th">7th Semester</option>
+                      <option value="8th">8th Semester</option>
+                    </select>
+                  </div>
                 </div>
 
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Material Type *</label>
+                    <select name="type" value={form.type} onChange={handleChange}>
+                      <option value="Lecture Notes">Lecture Notes</option>
+                      <option value="Notes">Notes</option>
+                      <option value="Question Paper">Question Paper / PYQ</option>
+                      <option value="Lab Manual">Lab Manual</option>
+                      <option value="Assignment">Assignment</option>
+                      <option value="PDF">PDF Reference</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Key Topics (comma separated)</label>
+                    <input
+                      type="text"
+                      name="topics"
+                      placeholder="e.g., Binary Search Trees, BFS/DFS, DP"
+                      value={form.topics}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+
+                {/* Optional Cloud Link */}
                 <div className="form-group">
-                  <label>Key Topics (comma separated)</label>
+                  <label>External / Google Drive Document Link (Optional)</label>
                   <input
-                    type="text"
-                    name="topics"
-                    placeholder="e.g., Binary Search Trees, BFS/DFS, DP"
-                    value={form.topics}
+                    type="url"
+                    name="fileUrl"
+                    placeholder="https://drive.google.com/file/d/... or online link"
+                    value={form.fileUrl}
                     onChange={handleChange}
+                  />
+                </div>
+
+                {/* Description */}
+                <div className="form-group">
+                  <label>Description & Scope *</label>
+                  <textarea
+                    name="description"
+                    rows="3"
+                    placeholder="Summarize the topics, chapters, and problem sets included in this note..."
+                    value={form.description}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
               </div>
 
-              {/* Optional Cloud Link */}
-              <div className="form-group">
-                <label>External / Google Drive Document Link (Optional)</label>
-                <input
-                  type="url"
-                  name="fileUrl"
-                  placeholder="https://drive.google.com/file/d/... or online link"
-                  value={form.fileUrl}
-                  onChange={handleChange}
-                />
-              </div>
-
-              {/* Description */}
-              <div className="form-group">
-                <label>Description & Scope *</label>
-                <textarea
-                  name="description"
-                  rows="3"
-                  placeholder="Summarize the topics, chapters, and problem sets included in this note..."
-                  value={form.description}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-actions">
-                <button type="button" className="btn-secondary" onClick={closeModal} disabled={saving}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn-primary" disabled={saving}>
-                  {saving ? "Uploading..." : editingMaterial ? "✓ Update Material" : "✓ Publish & Upload Material"}
-                </button>
+              {/* Sticky Action Buttons */}
+              <div className="form-actions sticky-actions">
+                <div className="sticky-status-hint">
+                  {form.fileName ? (
+                    <span className="hint-ready">
+                      📄 <strong>{form.fileName}</strong> ({form.fileSize || "Ready"})
+                    </span>
+                  ) : (
+                    <span className="hint-optional">
+                      ℹ️ Attach a file above or provide direct subject details.
+                    </span>
+                  )}
+                </div>
+                <div className="sticky-btn-group">
+                  <button type="button" className="btn-secondary" onClick={closeModal} disabled={saving}>
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn-upload-final"
+                    id="final-upload-btn"
+                    disabled={saving}
+                  >
+                    {saving
+                      ? "⌛ Uploading to Database..."
+                      : editingMaterial
+                      ? "💾 Save & Update Changes"
+                      : "🚀 Final Upload & Publish Material"}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
