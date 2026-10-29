@@ -5,7 +5,6 @@ import api from "../Services/api";
 import "./StudyMaterials.css";
 
 const STANDARD_SUBJECTS = [
-  "All",
   "Data Structures",
   "DBMS",
   "Compiler Design",
@@ -14,6 +13,36 @@ const STANDARD_SUBJECTS = [
   "Web Technologies",
   "Operating Systems",
 ];
+
+function isSubjectMatch(itemSubj = "", targetSubj = "") {
+  if (!targetSubj || targetSubj === "All") return true;
+  if (!itemSubj) return false;
+
+  const s1 = itemSubj.toLowerCase().trim().replace(/[-_]/g, " ");
+  const s2 = targetSubj.toLowerCase().trim().replace(/[-_]/g, " ");
+
+  if (s1 === s2) return true;
+  if (s1.includes(s2) || s2.includes(s1)) return true;
+
+  const aliasGroups = [
+    ["dsa", "data structure", "data structures", "algorithms"],
+    ["se", "software engineering", "software dev"],
+    ["dbms", "database", "sql"],
+    ["compiler", "compiler design", "cd"],
+    ["network", "networks", "computer networks", "cn"],
+    ["machine learning", "ml", "ai", "artificial intelligence"],
+    ["web tech", "web technologies", "web development", "full stack"],
+    ["os", "operating system", "operating systems"],
+  ];
+
+  for (const group of aliasGroups) {
+    const hasS1 = group.some((g) => s1.includes(g) || g.includes(s1));
+    const hasS2 = group.some((g) => s2.includes(g) || g.includes(s2));
+    if (hasS1 && hasS2) return true;
+  }
+
+  return false;
+}
 
 function StudyMaterials() {
   const { subject: routeSubject } = useParams();
@@ -81,10 +110,15 @@ function StudyMaterials() {
 
   // Compute all available subject tabs dynamically
   const availableSubjects = useMemo(() => {
-    const list = new Set(STANDARD_SUBJECTS);
+    const list = new Set(["All"]);
+    // Actual subjects existing in uploaded materials
     materials.forEach((m) => {
-      if (m.subject) list.add(m.subject);
+      if (m.subject && m.subject.trim()) {
+        list.add(m.subject.trim());
+      }
     });
+    // Standard curriculum subjects
+    STANDARD_SUBJECTS.forEach((s) => list.add(s));
     return Array.from(list);
   }, [materials]);
 
@@ -210,9 +244,7 @@ function StudyMaterials() {
     return materials.filter((item) => {
       // Subject filter
       if (selectedSubject !== "All") {
-        const itemSubj = item.subject?.toLowerCase() || "";
-        const targetSubj = selectedSubject.toLowerCase();
-        if (!itemSubj.includes(targetSubj) && !targetSubj.includes(itemSubj)) {
+        if (!isSubjectMatch(item.subject, selectedSubject)) {
           return false;
         }
       }
@@ -293,8 +325,11 @@ function StudyMaterials() {
           {availableSubjects.map((subj) => {
             const count = subj === "All"
               ? materials.length
-              : materials.filter((m) => m.subject?.toLowerCase().includes(subj.toLowerCase())).length;
-            const isSelected = selectedSubject.toLowerCase() === subj.toLowerCase();
+              : materials.filter((m) => isSubjectMatch(m.subject, subj)).length;
+            const isSelected =
+              selectedSubject === "All"
+                ? subj === "All"
+                : isSubjectMatch(selectedSubject, subj);
 
             return (
               <button

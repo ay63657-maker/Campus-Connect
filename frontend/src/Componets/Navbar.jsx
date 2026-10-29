@@ -38,68 +38,15 @@ function Navbar() {
         </div>
       </Link>
 
-      {/* Main Nav Links */}
-      <div className="cc-nav-links">
-        {user ? (
-          <>
-            <Link
-              to={getDashboardPath()}
-              className={`cc-nav-item ${location.pathname === getDashboardPath() ? "active" : ""}`}
-            >
-              📊 Dashboard
-            </Link>
-            <Link
-              to="/notices"
-              className={`cc-nav-item ${location.pathname === "/notices" ? "active" : ""}`}
-            >
-              📢 Notices
-            </Link>
-            <Link
-              to="/events"
-              className={`cc-nav-item ${location.pathname === "/events" ? "active" : ""}`}
-            >
-              📅 Events
-            </Link>
-            <Link
-              to="/study-materials"
-              className={`cc-nav-item ${location.pathname === "/study-materials" ? "active" : ""}`}
-            >
-              📚 Study Materials
-            </Link>
-            <Link
-              to="/attendance"
-              className={`cc-nav-item ${location.pathname === "/attendance" ? "active" : ""}`}
-            >
-              📈 Attendance
-            </Link>
-            <Link
-              to="/placements"
-              className={`cc-nav-item ${location.pathname === "/placements" ? "active" : ""}`}
-            >
-              💼 Placements
-            </Link>
-            <Link
-              to="/projects"
-              className={`cc-nav-item ${location.pathname === "/projects" ? "active" : ""}`}
-            >
-              💡 Projects Hub
-            </Link>
-            <Link
-              to="/resources"
-              className={`cc-nav-item ${location.pathname === "/resources" ? "active" : ""}`}
-            >
-              🏛️ Resources
-            </Link>
-          </>
-        ) : (
-          <>
-            <Link to="/" className="cc-nav-item">Home</Link>
-            <a href="#features" className="cc-nav-item">Features</a>
-            <a href="#departments" className="cc-nav-item">Departments</a>
-            <a href="#contact" className="cc-nav-item">Contact</a>
-          </>
-        )}
-      </div>
+      {/* Public Landing Links (Only shown when not logged in) */}
+      {!user && (
+        <div className="cc-nav-links">
+          <Link to="/" className="cc-nav-item">Home</Link>
+          <a href="#features" className="cc-nav-item">Features</a>
+          <a href="#departments" className="cc-nav-item">Departments</a>
+          <a href="#contact" className="cc-nav-item">Contact</a>
+        </div>
+      )}
 
       {/* Right Actions */}
       <div className="cc-nav-actions">
