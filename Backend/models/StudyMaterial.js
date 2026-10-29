@@ -26,6 +26,36 @@ const studyMaterialSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+
+    fileName: {
+      type: String,
+      default: "",
+    },
+
+    fileUrl: {
+      type: String,
+      default: "",
+    },
+
+    fileData: {
+      type: String,
+      default: "",
+    },
+
+    fileSize: {
+      type: String,
+      default: "",
+    },
+
+    uploadedBy: {
+      type: String,
+      default: "Faculty Member",
+    },
+
+    topics: {
+      type: [String],
+      default: [],
+    },
   },
   {
     timestamps: true,

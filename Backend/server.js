@@ -18,8 +18,8 @@ const app = express();
 // ===============================
 // MIDDLEWARE
 // ===============================
-app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
 // Request logger
 app.use((req, res, next) => {
@@ -559,12 +559,38 @@ app.get("/study-materials", async (req, res) => {
 
 app.post("/study-materials", async (req, res) => {
   try {
-    const { title, subject, description, semester, type } = req.body;
+    const {
+      title,
+      subject,
+      description,
+      semester,
+      type,
+      fileName,
+      fileUrl,
+      fileData,
+      fileSize,
+      uploadedBy,
+      topics,
+    } = req.body;
+
     if (!title || !subject || !description || !semester || !type) {
       return res.status(400).json({ message: "Please fill all fields" });
     }
 
-    const material = new StudyMaterial({ title, subject, description, semester, type });
+    const material = new StudyMaterial({
+      title: title.trim(),
+      subject: subject.trim(),
+      description: description.trim(),
+      semester,
+      type,
+      fileName: fileName || "",
+      fileUrl: fileUrl || "",
+      fileData: fileData || "",
+      fileSize: fileSize || "",
+      uploadedBy: uploadedBy || "Faculty Member",
+      topics: Array.isArray(topics) ? topics : [],
+    });
+
     await material.save();
 
     res.status(201).json({ message: "Study material added successfully", material });
@@ -577,11 +603,35 @@ app.post("/study-materials", async (req, res) => {
 app.put("/study-materials/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, subject, description, semester, type } = req.body;
+    const {
+      title,
+      subject,
+      description,
+      semester,
+      type,
+      fileName,
+      fileUrl,
+      fileData,
+      fileSize,
+      uploadedBy,
+      topics,
+    } = req.body;
 
     const updated = await StudyMaterial.findByIdAndUpdate(
       id,
-      { title, subject, description, semester, type },
+      {
+        title: title ? title.trim() : undefined,
+        subject: subject ? subject.trim() : undefined,
+        description: description ? description.trim() : undefined,
+        semester,
+        type,
+        fileName,
+        fileUrl,
+        fileData,
+        fileSize,
+        uploadedBy,
+        topics: Array.isArray(topics) ? topics : [],
+      },
       { new: true, runValidators: true }
     );
 
