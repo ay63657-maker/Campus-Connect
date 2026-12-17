@@ -1,15 +1,32 @@
-import React, { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import api from "../Services/api";
 import "./Navbar.css";
 
 function Navbar() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
+  const [recentNotices, setRecentNotices] = useState([]);
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    api
+      .getNotices()
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setRecentNotices(data.slice(0, 3));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.email]);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -57,25 +74,46 @@ function Navbar() {
               <button
                 className="cc-icon-btn"
                 title="Notifications"
-                onClick={() => setNotifyOpen(!notifyOpen)}
+                onClick={() => {
+                  setDropdownOpen(false);
+                  setNotifyOpen((prev) => !prev);
+                }}
               >
                 🔔
-                <span className="cc-notify-bubble"></span>
+                {recentNotices.length > 0 && <span className="cc-notify-bubble"></span>}
               </button>
 
               {notifyOpen && (
-                <div className="cc-dropdown-menu" style={{ width: 280, right: 0 }}>
+                <div className="cc-dropdown-menu" style={{ width: 290, right: 0 }}>
                   <div className="cc-dropdown-header">
                     <strong>Recent Announcements</strong>
                   </div>
-                  <div style={{ padding: "8px 12px", fontSize: "0.8rem", borderBottom: "1px solid var(--border)" }}>
-                    <div style={{ fontWeight: 600, color: "var(--primary)" }}>End Sem Exam Schedule</div>
-                    <div style={{ color: "var(--text-muted)", fontSize: "0.72rem" }}>Timetable released for Dec 2026</div>
-                  </div>
-                  <div style={{ padding: "8px 12px", fontSize: "0.8rem", borderBottom: "1px solid var(--border)" }}>
-                    <div style={{ fontWeight: 600, color: "var(--accent-emerald)" }}>Tech Fest InnovateX</div>
-                    <div style={{ color: "var(--text-muted)", fontSize: "0.72rem" }}>Registrations close in 5 days</div>
-                  </div>
+                  {recentNotices.length === 0 ? (
+                    <div style={{ padding: "12px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                      No recent announcements.
+                    </div>
+                  ) : (
+                    recentNotices.map((notice) => (
+                      <div
+                        key={notice._id}
+                        style={{
+                          padding: "8px 12px",
+                          fontSize: "0.8rem",
+                          borderBottom: "1px solid var(--border)",
+                          cursor: "pointer",
+                        }}
+                        onClick={() => {
+                          setNotifyOpen(false);
+                          navigate("/notices");
+                        }}
+                      >
+                        <div style={{ fontWeight: 600, color: "var(--primary)" }}>{notice.title}</div>
+                        <div style={{ color: "var(--text-muted)", fontSize: "0.72rem" }}>
+                          {notice.date || "Recent"}
+                        </div>
+                      </div>
+                    ))
+                  )}
                   <Link
                     to="/notices"
                     onClick={() => setNotifyOpen(false)}
@@ -91,7 +129,10 @@ function Navbar() {
             <div style={{ position: "relative" }}>
               <div
                 className="cc-profile-pill"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
+                onClick={() => {
+                  setNotifyOpen(false);
+                  setDropdownOpen((prev) => !prev);
+                }}
               >
                 <div className={`cc-avatar ${user.role || ""}`}>
                   {avatarInitial}

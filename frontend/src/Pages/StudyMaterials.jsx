@@ -51,7 +51,7 @@ function StudyMaterials() {
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   const userRole = (user?.role || localStorage.getItem("userRole") || localStorage.getItem("role") || "").trim().toLowerCase();
-  const canManage = userRole === "faculty" || userRole === "admin" || userRole === "teacher" || !user;
+  const canManage = userRole === "faculty" || userRole === "admin" || userRole === "teacher";
 
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -267,7 +267,7 @@ function StudyMaterials() {
       await api.deleteStudyMaterial(id);
       toast.success("Study material removed");
       fetchMaterials();
-    } catch (err) {
+    } catch {
       toast.error("Failed to delete material");
     } finally {
       setDeletingId(null);
@@ -320,7 +320,7 @@ Verified Institutional Academic Material
           URL.revokeObjectURL(url);
         }
         toast.success(`Downloaded: ${material.fileName || material.title}`);
-      } catch (err) {
+      } catch {
         toast.error("Failed to initiate download");
       } finally {
         setDownloadingId(null);

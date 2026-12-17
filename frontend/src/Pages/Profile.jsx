@@ -12,6 +12,9 @@ function Profile() {
   const [name, setName] = useState(storedUser?.name || "");
   const [course, setCourse] = useState(storedUser?.course || "");
   const [semester, setSemester] = useState(storedUser?.semester || "");
+  const [subjectsText, setSubjectsText] = useState(
+    Array.isArray(storedUser?.subjects) ? storedUser.subjects.join(", ") : ""
+  );
 
   const handleUpdate = async (e) => {
     e.preventDefault();
@@ -21,12 +24,18 @@ function Profile() {
       return;
     }
 
+    const parsedSubjects = subjectsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     try {
-      const res = await api.updateProfile({
+      await api.updateProfile({
         email: user.email,
         name: name.trim(),
         course: course.trim(),
         semester: semester.trim(),
+        subjects: user?.role === "faculty" ? parsedSubjects : user?.subjects || [],
         role: user.role,
       });
 
@@ -35,6 +44,7 @@ function Profile() {
         name: name.trim(),
         course: course.trim(),
         semester: semester.trim(),
+        subjects: user?.role === "faculty" ? parsedSubjects : user?.subjects || [],
       };
 
       localStorage.setItem("user", JSON.stringify(updated));
@@ -114,6 +124,19 @@ function Profile() {
                   {user?.semester}
                 </div>
               </div>
+
+              {user?.role === "faculty" && (
+                <div style={{ gridColumn: "1 / -1", background: "var(--bg-card-subtle)", padding: "16px", borderRadius: "var(--radius-md)" }}>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>
+                    Subjects Taught
+                  </span>
+                  <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-primary)", marginTop: 4 }}>
+                    {Array.isArray(user?.subjects) && user.subjects.length > 0
+                      ? user.subjects.join(", ")
+                      : "Not assigned yet"}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -163,6 +186,18 @@ function Profile() {
                 required
               />
             </div>
+
+            {user?.role === "faculty" && (
+              <div className="form-group">
+                <label>Subjects Taught (comma-separated)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Compiler Design, Operating Systems"
+                  value={subjectsText}
+                  onChange={(e) => setSubjectsText(e.target.value)}
+                />
+              </div>
+            )}
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px", marginTop: "24px" }}>
               <button

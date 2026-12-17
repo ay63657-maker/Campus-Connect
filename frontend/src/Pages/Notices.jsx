@@ -108,7 +108,7 @@ function Notices() {
       await api.deleteNotice(id);
       toast.success("Notice removed successfully!");
       fetchNotices();
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete notice");
     } finally {
       setDeletingId(null);

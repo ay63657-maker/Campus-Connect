@@ -92,8 +92,33 @@
 
 
 /* =========================================
-   BACK BUTTON
+   HEADER ACTIONS & BUTTONS
 ========================================= */
+
+.faculty-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.faculty-add-btn {
+  padding: 12px 20px;
+  border: 1px solid #059669;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+}
+
+.faculty-add-btn:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-2px);
+}
 
 .faculty-back-btn {
   padding: 12px 18px;
@@ -989,6 +1014,12 @@
     font-size: 26px;
   }
 
+  .faculty-header-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .faculty-add-btn,
   .faculty-back-btn {
     width: 100%;
   }

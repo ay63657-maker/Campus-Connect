@@ -41,7 +41,7 @@ function Login() {
       }
     } catch (error) {
       console.log("Login Error:", error);
-      toast.error("Unable to log in. Please try again.");
+      toast.error(error.message || "Unable to log in. Please try again.");
     } finally {
       setLoading(false);
     }

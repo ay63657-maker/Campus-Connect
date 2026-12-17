@@ -35,6 +35,7 @@ import ManageStudents from "./Admin/ManageStudents";
 import ManageNotices from "./Admin/ManageNotices";
 import ManageEvents from "./Admin/ManageEvents";
 import ManagePlacements from "./Admin/ManagePlacements";
+import AddFaculty from "./Admin/AddFaculty";
 
 // Protected Route Component with Role Checking
 function ProtectedRoute({ children, allowedRoles }) {
@@ -287,6 +288,16 @@ function App() {
             <ProtectedRoute allowedRoles={["admin"]}>
               <Layout>
                 <Faculty />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/faculty/add"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <Layout>
+                <AddFaculty />
               </Layout>
             </ProtectedRoute>
           }

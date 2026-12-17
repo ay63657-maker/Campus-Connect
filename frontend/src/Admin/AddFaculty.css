@@ -1,0 +1,124 @@
+.add-faculty-page {
+  padding: 24px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.add-faculty-card {
+  background: white;
+  width: 100%;
+  max-width: 560px;
+  padding: 35px;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.add-faculty-top-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.add-faculty-card h2 {
+  color: #172554;
+  font-size: 28px;
+  margin: 22px 0 8px;
+}
+
+.add-faculty-card p {
+  color: #64748b;
+  margin-bottom: 22px;
+}
+
+.add-faculty-card label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #334155;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.add-faculty-card input,
+.add-faculty-card select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.add-faculty-card input:focus,
+.add-faculty-card select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.add-faculty-back-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.add-faculty-back-btn:hover {
+  background: #cbd5e1;
+}
+
+.add-faculty-back-btn.secondary {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.create-faculty-btn {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.create-faculty-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.create-faculty-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.add-faculty-message {
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.add-faculty-message.success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.add-faculty-message.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}

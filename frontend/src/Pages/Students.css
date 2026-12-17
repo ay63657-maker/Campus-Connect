@@ -1,8 +1,7 @@
 .students-page {
-  min-height: 100vh;
-  padding: 35px;
-  background: #0f1117;
-  color: #ffffff;
+  min-height: 100%;
+  background: transparent;
+  color: var(--text-primary);
 }
 
 /* HEADER */

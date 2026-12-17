@@ -7,6 +7,12 @@ const attendanceSchema = new mongoose.Schema(
       required: true,
     },
 
+    department: {
+      type: String,
+      default: "General",
+      trim: true,
+    },
+
     subject: {
       type: String,
       required: true,
@@ -22,6 +28,18 @@ const attendanceSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+
+    status: {
+      type: String,
+      enum: ["Present", "Absent"],
+      default: "Present",
+    },
+
+    markedBy: {
+      type: String,
+      default: "",
+      trim: true,
     },
 
     percentage: {

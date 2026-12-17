@@ -24,7 +24,7 @@ function Students() {
       setLoading(true);
       const data = await api.getStudents();
       setStudents(data);
-    } catch (err) {
+    } catch {
       toast.error("Failed to fetch students");
     } finally {
       setLoading(false);

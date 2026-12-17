@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../Services/api";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user") || "null");
 
   const [stats, setStats] = useState({
     students: 4,
@@ -123,7 +122,7 @@ function AdminDashboard() {
             Unified system oversight. Monitor campus enrollment, faculty directories, circular distributions, placement drives, and student grievance resolutions.
           </p>
 
-          <div style={{ display: "flex", gap: "12px", marginTop: "20px" }}>
+          <div style={{ display: "flex", gap: "12px", marginTop: "20px", flexWrap: "wrap" }}>
             <button
               onClick={() => navigate("/admin/students")}
               style={{
@@ -136,6 +135,21 @@ function AdminDashboard() {
               }}
             >
               👨‍🎓 Student Management
+            </button>
+            <button
+              onClick={() => navigate("/admin/faculty/add")}
+              style={{
+                padding: "10px 20px",
+                borderRadius: "var(--radius-md)",
+                background: "#10b981",
+                color: "#ffffff",
+                fontWeight: 700,
+                fontSize: "0.9rem",
+                border: "1px solid #059669",
+                cursor: "pointer"
+              }}
+            >
+              ➕ Add Faculty
             </button>
             <button
               onClick={() => navigate("/admin/placements")}

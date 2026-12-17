@@ -56,8 +56,33 @@
 
 
 /* =========================================
-   BACK BUTTON
+   HEADER ACTIONS & BUTTONS
 ========================================= */
+
+.students-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.students-add-btn {
+  border: 1px solid #059669;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+}
+
+.students-add-btn:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-2px);
+}
 
 .students-back-btn {
   border: 1px solid rgba(255, 255, 255, 0.22);

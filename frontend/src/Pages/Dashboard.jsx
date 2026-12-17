@@ -139,15 +139,22 @@ function Dashboard() {
   useEffect(() => {
     const loadOverview = async () => {
       try {
-        const data = await api.getStats();
-        if (data) {
-          setStats((prev) => ({
-            ...prev,
-            notices: data.notices || prev.notices,
-            events: data.events || prev.events,
-            materials: data.materials || prev.materials,
-          }));
-        }
+        const [data, attList] = await Promise.all([
+          api.getStats(),
+          user?.name ? api.getAttendance({ studentName: user.name }) : Promise.resolve([]),
+        ]);
+
+        const totalHeld = (attList || []).reduce((acc, a) => acc + (Number(a.totalClasses) || 0), 0);
+        const totalAttended = (attList || []).reduce((acc, a) => acc + (Number(a.attendedClasses) || 0), 0);
+        const computedAttendance =
+          totalHeld > 0 ? `${((totalAttended / totalHeld) * 100).toFixed(1)}%` : "N/A";
+
+        setStats((prev) => ({
+          notices: data?.notices ?? prev.notices,
+          events: data?.events ?? prev.events,
+          materials: data?.materials ?? prev.materials,
+          attendance: computedAttendance,
+        }));
       } catch (e) {
         console.warn("Stats load failed:", e);
       }

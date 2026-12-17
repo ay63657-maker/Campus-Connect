@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -12,12 +13,14 @@ const Attendance = require("./models/Attendance");
 const Complaint = require("./models/Complaint");
 const Placement = require("./models/Placement");
 const Project = require("./models/Project");
+const Department = require("./models/Department");
 
 const app = express();
 
 // ===============================
 // MIDDLEWARE
 // ===============================
+app.use(cors());
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
@@ -26,6 +29,20 @@ app.use((req, res, next) => {
   console.log(`[${new Date().toLocaleTimeString()}] ${req.method} ${req.url}`);
   next();
 });
+
+// Helper: normalize subjects input (array or comma-separated string)
+function parseSubjects(subjects) {
+  if (Array.isArray(subjects)) {
+    return subjects.map((s) => String(s).trim()).filter(Boolean);
+  }
+  if (typeof subjects === "string") {
+    return subjects
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
 
 // ===============================
 // HOME API & HEALTH CHECK
@@ -84,7 +101,7 @@ app.get("/stats", async (req, res) => {
 // ===============================
 app.post("/register", async (req, res) => {
   try {
-    const { name, email, course, semester, password, role } = req.body;
+    const { name, email, course, semester, password, subjects, rollNumber } = req.body;
 
     if (!name || !email || !course || !semester || !password) {
       return res.status(400).json({ message: "Please fill all required fields" });
@@ -102,8 +119,10 @@ app.post("/register", async (req, res) => {
       email: normalizedEmail,
       course: course.trim(),
       semester: String(semester).trim(),
+      rollNumber: rollNumber ? String(rollNumber).trim() : "",
+      subjects: parseSubjects(subjects),
       password,
-      role: role && ["student", "faculty", "admin"].includes(role) ? role : "student",
+      role: "student",
     });
 
     await user.save();
@@ -116,6 +135,8 @@ app.post("/register", async (req, res) => {
         email: user.email,
         course: user.course,
         semester: user.semester,
+        rollNumber: user.rollNumber || "",
+        subjects: user.subjects || [],
         role: user.role,
       },
     });
@@ -156,6 +177,7 @@ app.post("/login", async (req, res) => {
         email: user.email,
         course: user.course,
         semester: user.semester,
+        subjects: user.subjects || [],
         role: user.role,
       },
     });
@@ -170,7 +192,7 @@ app.post("/login", async (req, res) => {
 // ===============================
 app.put("/profile", async (req, res) => {
   try {
-    const { email, name, course, semester } = req.body;
+    const { email, name, course, semester, subjects } = req.body;
 
     if (!email || !name || !course || !semester) {
       return res.status(400).json({ message: "Please fill all fields" });
@@ -184,6 +206,9 @@ app.put("/profile", async (req, res) => {
     user.name = name.trim();
     user.course = course.trim();
     user.semester = String(semester).trim();
+    if (subjects !== undefined) {
+      user.subjects = parseSubjects(subjects);
+    }
 
     await user.save();
 
@@ -195,6 +220,7 @@ app.put("/profile", async (req, res) => {
         email: user.email,
         course: user.course,
         semester: user.semester,
+        subjects: user.subjects || [],
         role: user.role,
       },
     });
@@ -282,6 +308,9 @@ app.put("/students/:id", async (req, res) => {
     });
   } catch (error) {
     console.log("UPDATE STUDENT ERROR:", error);
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Email already registered" });
+    }
     res.status(500).json({ message: "Server error updating student" });
   }
 });
@@ -320,7 +349,7 @@ app.get("/faculty", async (req, res) => {
 
 app.post("/faculty", async (req, res) => {
   try {
-    const { name, email, course, semester, password } = req.body;
+    const { name, email, course, semester, subjects, password } = req.body;
     if (!name || !email || !course) {
       return res.status(400).json({ message: "Please fill all required fields" });
     }
@@ -336,6 +365,7 @@ app.post("/faculty", async (req, res) => {
       email: normalizedEmail,
       course: course.trim(),
       semester: semester || "Department Faculty",
+      subjects: parseSubjects(subjects),
       password: password || "faculty123",
       role: "faculty",
     });
@@ -350,6 +380,7 @@ app.post("/faculty", async (req, res) => {
         email: faculty.email,
         course: faculty.course,
         semester: faculty.semester,
+        subjects: faculty.subjects || [],
         role: faculty.role,
       },
     });
@@ -362,11 +393,21 @@ app.post("/faculty", async (req, res) => {
 app.put("/faculty/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, email, course, semester } = req.body;
+    const { name, email, course, semester, subjects } = req.body;
+
+    const updateFields = {
+      name,
+      email: email?.toLowerCase()?.trim(),
+      course,
+      semester,
+    };
+    if (subjects !== undefined) {
+      updateFields.subjects = parseSubjects(subjects);
+    }
 
     const updated = await User.findOneAndUpdate(
       { _id: id, role: "faculty" },
-      { name, email: email?.toLowerCase()?.trim(), course, semester },
+      updateFields,
       { new: true, runValidators: true }
     ).select("-password");
 
@@ -380,6 +421,9 @@ app.put("/faculty/:id", async (req, res) => {
     });
   } catch (error) {
     console.log("UPDATE FACULTY ERROR:", error);
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Email already registered" });
+    }
     res.status(500).json({ message: "Server error updating faculty" });
   }
 });
@@ -617,21 +661,25 @@ app.put("/study-materials/:id", async (req, res) => {
       topics,
     } = req.body;
 
+    const updateData = {
+      semester,
+      type,
+      fileName,
+      fileUrl,
+      fileData,
+      fileSize,
+      uploadedBy,
+    };
+    if (title !== undefined) updateData.title = title.trim();
+    if (subject !== undefined) updateData.subject = subject.trim();
+    if (description !== undefined) updateData.description = description.trim();
+    if (topics !== undefined) {
+      updateData.topics = Array.isArray(topics) ? topics : [];
+    }
+
     const updated = await StudyMaterial.findByIdAndUpdate(
       id,
-      {
-        title: title ? title.trim() : undefined,
-        subject: subject ? subject.trim() : undefined,
-        description: description ? description.trim() : undefined,
-        semester,
-        type,
-        fileName,
-        fileUrl,
-        fileData,
-        fileSize,
-        uploadedBy,
-        topics: Array.isArray(topics) ? topics : [],
-      },
+      updateData,
       { new: true, runValidators: true }
     );
 
@@ -667,10 +715,23 @@ app.delete("/study-materials/:id", async (req, res) => {
 // ===============================
 app.get("/attendance", async (req, res) => {
   try {
-    const { studentName } = req.query;
+    const { studentName, subject, subjects, department } = req.query;
     let query = {};
     if (studentName) {
       query.studentName = { $regex: new RegExp(studentName, "i") };
+    }
+    if (subject) {
+      query.subject = { $regex: new RegExp(`^${subject.trim()}$`, "i") };
+    } else if (subjects) {
+      const subjectList = parseSubjects(subjects);
+      if (subjectList.length > 0) {
+        query.subject = {
+          $in: subjectList.map((s) => new RegExp(`^${s}$`, "i")),
+        };
+      }
+    }
+    if (department && department !== "All") {
+      query.department = { $regex: new RegExp(department, "i") };
     }
 
     const attendance = await Attendance.find(query).sort({ createdAt: -1 });
@@ -683,7 +744,7 @@ app.get("/attendance", async (req, res) => {
 
 app.post("/attendance", async (req, res) => {
   try {
-    const { studentName, subject, totalClasses, attendedClasses } = req.body;
+    const { studentName, department, subject, totalClasses, attendedClasses, status, markedBy } = req.body;
 
     if (!studentName || !subject || totalClasses === undefined || attendedClasses === undefined) {
       return res.status(400).json({ message: "Please fill all fields" });
@@ -693,11 +754,23 @@ app.post("/attendance", async (req, res) => {
       return res.status(400).json({ message: "Attended classes cannot exceed total classes" });
     }
 
+    let resolvedDepartment = department ? department.trim() : "";
+    if (!resolvedDepartment) {
+      const matchedStudent = await User.findOne({
+        name: { $regex: new RegExp(`^${studentName.trim()}$`, "i") },
+        role: "student",
+      });
+      resolvedDepartment = matchedStudent?.course || "General";
+    }
+
     const attendance = new Attendance({
       studentName: studentName.trim(),
+      department: resolvedDepartment,
       subject: subject.trim(),
       totalClasses: Number(totalClasses),
       attendedClasses: Number(attendedClasses),
+      status: status === "Absent" ? "Absent" : "Present",
+      markedBy: markedBy ? markedBy.trim() : "",
     });
 
     await attendance.save();
@@ -706,6 +779,37 @@ app.post("/attendance", async (req, res) => {
   } catch (error) {
     console.log("ATTENDANCE POST ERROR:", error);
     res.status(500).json({ message: "Server error marking attendance" });
+  }
+});
+
+app.put("/attendance/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { studentName, department, subject, totalClasses, attendedClasses, status, markedBy } = req.body;
+
+    const record = await Attendance.findById(id);
+    if (!record) {
+      return res.status(404).json({ message: "Attendance record not found" });
+    }
+
+    if (studentName !== undefined) record.studentName = studentName.trim();
+    if (department !== undefined) record.department = department.trim() || "General";
+    if (subject !== undefined) record.subject = subject.trim();
+    if (totalClasses !== undefined) record.totalClasses = Number(totalClasses);
+    if (attendedClasses !== undefined) record.attendedClasses = Number(attendedClasses);
+    if (status === "Present" || status === "Absent") record.status = status;
+    if (markedBy !== undefined) record.markedBy = markedBy.trim();
+
+    if (record.attendedClasses > record.totalClasses) {
+      return res.status(400).json({ message: "Attended classes cannot exceed total classes" });
+    }
+
+    await record.save();
+
+    res.status(200).json({ message: "Attendance updated successfully", attendance: record });
+  } catch (error) {
+    console.log("ATTENDANCE UPDATE ERROR:", error);
+    res.status(500).json({ message: "Server error updating attendance" });
   }
 });
 
@@ -1014,6 +1118,57 @@ app.post("/projects/:id/like", async (req, res) => {
 });
 
 // ===============================
+// DEPARTMENTS MANAGEMENT
+// ===============================
+app.get("/departments", async (req, res) => {
+  try {
+    const departments = await Department.find().sort({ name: 1 });
+    res.status(200).json(departments);
+  } catch (error) {
+    console.log("DEPARTMENTS GET ERROR:", error);
+    res.status(500).json({ message: "Server error fetching departments" });
+  }
+});
+
+app.post("/departments", async (req, res) => {
+  try {
+    const { name, code, description, status } = req.body;
+    if (!name || !code) {
+      return res.status(400).json({ message: "Department name and code are required" });
+    }
+
+    const department = new Department({
+      name: name.trim(),
+      code: code.trim().toUpperCase(),
+      description: description ? description.trim() : "",
+      status: status || "Active",
+    });
+
+    await department.save();
+    res.status(201).json({ message: "Department created successfully", department });
+  } catch (error) {
+    console.log("DEPARTMENT POST ERROR:", error);
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Department name or code already exists" });
+    }
+    res.status(500).json({ message: "Server error creating department" });
+  }
+});
+
+app.delete("/departments/:id", async (req, res) => {
+  try {
+    const deleted = await Department.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Department not found" });
+    }
+    res.status(200).json({ message: "Department deleted successfully" });
+  } catch (error) {
+    console.log("DEPARTMENT DELETE ERROR:", error);
+    res.status(500).json({ message: "Server error deleting department" });
+  }
+});
+
+// ===============================
 // SEED INITIAL DATA FUNCTION
 // ===============================
 async function seedDefaultData() {
@@ -1041,11 +1196,15 @@ async function seedDefaultData() {
         email: "faculty@campusconnect.edu",
         course: "Computer Science",
         semester: "HOD",
+        subjects: ["Compiler Design", "Operating Systems"],
         role: "faculty",
         password: "faculty",
       });
       await faculty.save();
       console.log("✅ Faculty created: faculty@campusconnect.edu / faculty");
+    } else if (!facultyExists.subjects || facultyExists.subjects.length === 0) {
+      facultyExists.subjects = ["Compiler Design", "Operating Systems"];
+      await facultyExists.save();
     }
 
     const studentExists = await User.findOne({ role: "student" });
@@ -1184,27 +1343,75 @@ async function seedDefaultData() {
       await Attendance.insertMany([
         {
           studentName: "Aman Verma",
+          department: "B.Tech CSE",
           subject: "Compiler Design",
           totalClasses: 40,
           attendedClasses: 35,
+          status: "Present",
+        },
+        {
+          studentName: "Priya Sharma",
+          department: "B.Tech IT",
+          subject: "Compiler Design",
+          totalClasses: 40,
+          attendedClasses: 34,
+          status: "Present",
+        },
+        {
+          studentName: "Rahul Kumar",
+          department: "BCA",
+          subject: "Compiler Design",
+          totalClasses: 40,
+          attendedClasses: 25,
+          status: "Absent",
+        },
+        {
+          studentName: "Sneha Patel",
+          department: "MCA",
+          subject: "Compiler Design",
+          totalClasses: 40,
+          attendedClasses: 36,
+          status: "Present",
         },
         {
           studentName: "Aman Verma",
+          department: "B.Tech CSE",
+          subject: "Operating Systems",
+          totalClasses: 38,
+          attendedClasses: 34,
+          status: "Present",
+        },
+        {
+          studentName: "Priya Sharma",
+          department: "B.Tech IT",
+          subject: "Operating Systems",
+          totalClasses: 38,
+          attendedClasses: 24,
+          status: "Absent",
+        },
+        {
+          studentName: "Aman Verma",
+          department: "B.Tech CSE",
           subject: "Computer Networks",
           totalClasses: 36,
           attendedClasses: 31,
+          status: "Present",
         },
         {
           studentName: "Aman Verma",
+          department: "B.Tech CSE",
           subject: "Machine Learning",
           totalClasses: 42,
           attendedClasses: 38,
+          status: "Present",
         },
         {
           studentName: "Aman Verma",
+          department: "B.Tech CSE",
           subject: "Web Technologies",
           totalClasses: 35,
           attendedClasses: 32,
+          status: "Present",
         },
       ]);
     }

@@ -32,10 +32,62 @@
   max-width: 580px;
 }
 
+.faculty-taught-subjects-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.84rem;
+  color: #dbeafe;
+  font-weight: 600;
+}
+
+.faculty-subject-chip {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.faculty-no-subjects-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 48px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.faculty-no-subjects-box h2 {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.faculty-no-subjects-box p {
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0 auto 20px;
+  line-height: 1.6;
+}
+
+.faculty-profile-cta {
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
 /* Overview Summary Row */
 .attendance-summary-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
 }
 
@@ -80,6 +132,181 @@
   color: var(--text-muted);
 }
 
+/* Subject Filter Row */
+.att-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+}
+
+.att-filter-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Department / Branch Breakdown */
+.branch-breakdown-section {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.branch-breakdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.branch-breakdown-header h2 {
+  font-size: 1.25rem;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.branch-breakdown-header p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.branch-reset-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card-subtle);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.82rem;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.branch-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.branch-stat-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.branch-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  background: #ffffff;
+}
+
+.branch-stat-card.active {
+  border-color: var(--primary);
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.branch-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.branch-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.branch-card-top h3 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.branch-total-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.branch-counts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.branch-count-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.branch-count-box.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.branch-count-box.absent {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.branch-count-box .count-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.branch-count-box .count-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.branch-rate-note {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.branch-select-filter {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 /* Subject Attendance Grid */
 .attendance-grid {
   display: grid;
@@ -94,7 +321,7 @@
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   box-shadow: var(--shadow-sm);
   transition: all var(--transition-normal);
   position: relative;
@@ -110,6 +337,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .subject-name {
@@ -120,9 +348,46 @@
 }
 
 .student-tag {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 4px;
+}
+
+.branch-tag-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.att-branch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.att-presence-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.att-presence-pill.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.att-presence-pill.absent {
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .percentage-badge {
@@ -176,3 +441,76 @@
 .att-status-pill.good { background: #dcfce7; color: #15803d; }
 .att-status-pill.warning { background: #fef3c7; color: #b45309; }
 .att-status-pill.danger { background: #ffe4e6; color: #be123c; }
+
+.att-card-manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.att-quick-btn {
+  border: none;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.att-quick-btn.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.att-quick-btn.present:hover:not(:disabled) {
+  background: #bbf7d0;
+}
+
+.att-quick-btn.absent {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.att-quick-btn.absent:hover:not(:disabled) {
+  background: #fde68a;
+}
+
+.att-delete-btn {
+  background: #ffe4e6;
+  color: #be123c;
+  border: none;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.att-status-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.att-toggle-btn {
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.att-toggle-btn.present.selected {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #16a34a;
+}
+
+.att-toggle-btn.absent.selected {
+  background: #ffe4e6;
+  color: #be123c;
+  border-color: #e11d48;
+}

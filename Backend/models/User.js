@@ -24,6 +24,17 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
 
+    rollNumber: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    subjects: {
+      type: [String],
+      default: [],
+    },
+
     role: {
       type: String,
       enum: ["student", "faculty", "admin"],

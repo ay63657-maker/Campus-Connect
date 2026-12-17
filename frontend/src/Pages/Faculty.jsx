@@ -1,13 +1,27 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "../Services/api";
 import "./Faculty.css";
 
 function Faculty() {
+  const navigate = useNavigate();
   const [faculty, setFaculty] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+
+  // ADD MODAL STATES
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addForm, setAddForm] = useState({
+    name: "",
+    email: "",
+    course: "",
+    semester: "Department Faculty",
+    subjects: "",
+    password: "",
+  });
+  const [adding, setAdding] = useState(false);
 
   // EDIT STATES
   const [editingFaculty, setEditingFaculty] = useState(null);
@@ -17,6 +31,7 @@ function Faculty() {
     email: "",
     course: "",
     semester: "",
+    subjects: "",
   });
 
   const [saving, setSaving] = useState(false);
@@ -81,6 +96,7 @@ function Faculty() {
       email: member.email || "",
       course: member.course || "",
       semester: member.semester || "",
+      subjects: Array.isArray(member.subjects) ? member.subjects.join(", ") : "",
     });
   };
 
@@ -116,13 +132,21 @@ function Faculty() {
 
     try {
       setSaving(true);
-      await api.updateFaculty(editingFaculty._id, editForm);
+      const parsedSubjects = editForm.subjects
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        ...editForm,
+        subjects: parsedSubjects,
+      };
+      await api.updateFaculty(editingFaculty._id, payload);
       toast.success("Faculty updated successfully!");
 
       setFaculty((previousFaculty) =>
         previousFaculty.map((member) =>
           member._id === editingFaculty._id
-            ? { ...member, ...editForm }
+            ? { ...member, ...payload }
             : member
         )
       );
@@ -133,6 +157,64 @@ function Faculty() {
       toast.error("Failed to update faculty");
     } finally {
       setSaving(false);
+    }
+  };
+
+  // =========================================
+  // CREATE FACULTY
+  // =========================================
+
+  const handleAddChange = (e) => {
+    const { name, value } = e.target;
+    setAddForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCreateFaculty = async (e) => {
+    e.preventDefault();
+
+    if (
+      !addForm.name.trim() ||
+      !addForm.email.trim() ||
+      !addForm.course.trim() ||
+      !addForm.password
+    ) {
+      toast.warning("Please fill all required fields");
+      return;
+    }
+
+    try {
+      setAdding(true);
+      const parsedSubjects = addForm.subjects
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      await api.createFaculty({
+        name: addForm.name.trim(),
+        email: addForm.email.trim().toLowerCase(),
+        course: addForm.course.trim(),
+        semester: addForm.semester.trim() || "Department Faculty",
+        subjects: parsedSubjects,
+        password: addForm.password,
+        role: "faculty",
+      });
+
+      toast.success("Faculty added successfully!");
+      setShowAddModal(false);
+      setAddForm({
+        name: "",
+        email: "",
+        course: "",
+        semester: "Department Faculty",
+        subjects: "",
+        password: "",
+      });
+      await fetchFaculty();
+    } catch (error) {
+      console.log("Add Faculty Error:", error);
+      toast.error(error.message || "Failed to add faculty");
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -175,14 +257,21 @@ function Faculty() {
           </p>
         </div>
 
-        <button
-          className="faculty-back-btn"
-          onClick={() => {
-            window.location.href = "/admin";
-          }}
-        >
-          ← Back to Admin
-        </button>
+        <div className="faculty-header-actions">
+          <button
+            className="faculty-add-btn"
+            onClick={() => setShowAddModal(true)}
+          >
+            ➕ Add Faculty
+          </button>
+
+          <button
+            className="faculty-back-btn"
+            onClick={() => navigate("/admin")}
+          >
+            ← Back to Admin
+          </button>
+        </div>
 
       </div>
 
@@ -266,6 +355,14 @@ function Faculty() {
               <p>
                 No faculty accounts are currently registered.
               </p>
+
+              <button
+                className="faculty-add-btn"
+                style={{ marginTop: 16 }}
+                onClick={() => setShowAddModal(true)}
+              >
+                ➕ Add Faculty
+              </button>
 
             </div>
 
@@ -362,6 +459,18 @@ function Faculty() {
                         <strong>
                           {member.semester ||
                             "Not specified"}
+                        </strong>
+
+                      </div>
+
+                      <div style={{ gridColumn: "1 / -1" }}>
+
+                        <span>Subjects Taught</span>
+
+                        <strong>
+                          {Array.isArray(member.subjects) && member.subjects.length > 0
+                            ? member.subjects.join(", ")
+                            : "Not assigned"}
                         </strong>
 
                       </div>
@@ -536,46 +645,35 @@ function Faculty() {
                 <div className="faculty-input-group">
 
                   <label>
-                    Semester
+                    Semester / Designation
                   </label>
 
-                  <select
+                  <input
+                    type="text"
                     name="semester"
+                    list="faculty-semester-options"
                     value={editForm.semester}
                     onChange={handleEditChange}
-                  >
-
-                    <option value="">
-                      Select Semester
-                    </option>
-
-                    <option value="1">
-                      1st Semester
-                    </option>
-
-                    <option value="2">
-                      2nd Semester
-                    </option>
-
-                    <option value="3">
-                      3rd Semester
-                    </option>
-
-                    <option value="4">
-                      4th Semester
-                    </option>
-
-                    <option value="5">
-                      5th Semester
-                    </option>
-
-                    <option value="6">
-                      6th Semester
-                    </option>
-
-                  </select>
+                    placeholder="e.g. Professor, HOD, or Semester"
+                  />
 
                 </div>
+
+              </div>
+
+              <div className="faculty-input-group">
+
+                <label>
+                  Subjects Taught (comma-separated)
+                </label>
+
+                <input
+                  type="text"
+                  name="subjects"
+                  value={editForm.subjects}
+                  onChange={handleEditChange}
+                  placeholder="e.g. Compiler Design, Operating Systems"
+                />
 
               </div>
 
@@ -614,6 +712,163 @@ function Faculty() {
         </div>
 
       )}
+
+      {/* =====================================
+          ADD FACULTY MODAL
+      ===================================== */}
+
+      {showAddModal && (
+        <div
+          className="faculty-modal-overlay"
+          onClick={() => !adding && setShowAddModal(false)}
+        >
+          <div
+            className="faculty-edit-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="faculty-modal-header">
+              <div>
+                <span>FACULTY MANAGEMENT</span>
+                <h2>Add New Faculty</h2>
+                <p>Create a new faculty account for a department.</p>
+              </div>
+
+              <button
+                type="button"
+                className="faculty-modal-close"
+                onClick={() => !adding && setShowAddModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form
+              className="faculty-edit-form"
+              onSubmit={handleCreateFaculty}
+            >
+              <div className="faculty-input-group">
+                <label>Full Name *</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={addForm.name}
+                  onChange={handleAddChange}
+                  placeholder="Enter faculty name"
+                  required
+                />
+              </div>
+
+              <div className="faculty-input-group">
+                <label>Email Address *</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={addForm.email}
+                  onChange={handleAddChange}
+                  placeholder="Enter faculty email"
+                  required
+                />
+              </div>
+
+              <div className="faculty-form-row">
+                <div className="faculty-input-group">
+                  <label>Department / Course *</label>
+                  <input
+                    type="text"
+                    name="course"
+                    list="faculty-course-options"
+                    value={addForm.course}
+                    onChange={handleAddChange}
+                    placeholder="e.g. B.Tech CSE, BCA, MCA"
+                    required
+                  />
+                </div>
+
+                <div className="faculty-input-group">
+                  <label>Designation / Semester</label>
+                  <input
+                    type="text"
+                    name="semester"
+                    list="faculty-semester-options"
+                    value={addForm.semester}
+                    onChange={handleAddChange}
+                    placeholder="e.g. Assistant Professor"
+                  />
+                </div>
+              </div>
+
+              <div className="faculty-input-group">
+                <label>Subjects Taught (comma-separated)</label>
+                <input
+                  type="text"
+                  name="subjects"
+                  value={addForm.subjects}
+                  onChange={handleAddChange}
+                  placeholder="e.g. Compiler Design, Operating Systems"
+                />
+              </div>
+
+              <div className="faculty-input-group">
+                <label>Temporary Password *</label>
+                <input
+                  type="password"
+                  name="password"
+                  value={addForm.password}
+                  onChange={handleAddChange}
+                  minLength={6}
+                  placeholder="Minimum 6 characters"
+                  required
+                />
+              </div>
+
+              <div className="faculty-modal-actions">
+                <button
+                  type="button"
+                  className="faculty-cancel-btn"
+                  onClick={() => setShowAddModal(false)}
+                  disabled={adding}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="faculty-save-btn"
+                  disabled={adding}
+                >
+                  {adding ? "Adding..." : "➕ Add Faculty"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <datalist id="faculty-course-options">
+        <option value="Computer Science & Engineering" />
+        <option value="Information Technology" />
+        <option value="Data Science & AI" />
+        <option value="BBA" />
+        <option value="BCA" />
+        <option value="MBA" />
+        <option value="MCA" />
+        <option value="B.Tech" />
+        <option value="M.Tech" />
+        <option value="B.Pharm" />
+        <option value="D.Pharm" />
+      </datalist>
+
+      <datalist id="faculty-semester-options">
+        <option value="Professor & HOD" />
+        <option value="Associate Professor" />
+        <option value="Assistant Professor" />
+        <option value="Department Faculty" />
+        <option value="1" />
+        <option value="2" />
+        <option value="3" />
+        <option value="4" />
+        <option value="5" />
+        <option value="6" />
+      </datalist>
 
     </div>
   );

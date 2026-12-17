@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../Services/api";
 import "./FacultyDashboard.css";
 
@@ -13,17 +13,71 @@ function FacultyDashboard() {
     complaints: 2,
     notices: 3,
   });
+  const [branchStats, setBranchStats] = useState([]);
+  const [facultySubjects, setFacultySubjects] = useState(
+    Array.isArray(user?.subjects) ? user.subjects : []
+  );
 
   useEffect(() => {
     async function loadStats() {
       try {
-        const data = await api.getStats();
+        const [data, facultyList] = await Promise.all([
+          api.getStats(),
+          api.getFaculty(),
+        ]);
         setStats({
-          students: data.students || 4,
-          materials: data.materials || 3,
-          complaints: data.complaints || 2,
-          notices: data.notices || 3,
+          students: data.students ?? 0,
+          materials: data.materials ?? 0,
+          complaints: data.complaints ?? 0,
+          notices: data.notices ?? 0,
         });
+
+        let subjects = Array.isArray(user?.subjects) ? user.subjects : [];
+        if (Array.isArray(facultyList) && user?.email) {
+          const matched = facultyList.find(
+            (f) => f.email?.toLowerCase() === user.email.toLowerCase()
+          );
+          if (matched && Array.isArray(matched.subjects) && matched.subjects.length > 0) {
+            subjects = matched.subjects;
+          }
+        }
+        setFacultySubjects(subjects);
+
+        if (subjects.length > 0) {
+          const [attList, studentList] = await Promise.all([
+            api.getAttendance({ subjects }),
+            api.getStudents(),
+          ]);
+          const studentBranchMap = {};
+          (studentList || []).forEach((s) => {
+            if (s.name && s.course) {
+              studentBranchMap[s.name.trim().toLowerCase()] = s.course.trim();
+            }
+          });
+
+          const groups = {};
+          (attList || []).forEach((item) => {
+            const branch =
+              (item.department && item.department.trim()) ||
+              studentBranchMap[item.studentName?.trim().toLowerCase()] ||
+              "General";
+            if (!groups[branch]) {
+              groups[branch] = { branch, total: 0, present: 0, absent: 0 };
+            }
+            const pct =
+              item.totalClasses > 0 ? (item.attendedClasses / item.totalClasses) * 100 : 0;
+            const status =
+              item.status === "Present" || item.status === "Absent"
+                ? item.status
+                : pct >= 75
+                ? "Present"
+                : "Absent";
+            groups[branch].total += 1;
+            if (status === "Present") groups[branch].present += 1;
+            else groups[branch].absent += 1;
+          });
+          setBranchStats(Object.values(groups).sort((a, b) => a.branch.localeCompare(b.branch)));
+        }
       } catch (e) {
         console.log(e);
       }
@@ -124,7 +178,13 @@ function FacultyDashboard() {
             Welcome, {facultyName}
           </h1>
           <p style={{ color: "#d1fae5", fontSize: "1rem", maxWidth: 620, lineHeight: 1.6 }}>
-            Department of <strong>{facultyDept}</strong>. Manage student evaluations, mark attendance, resolve student grievances, and upload learning resources.
+            Department of <strong>{facultyDept}</strong>.{" "}
+            {facultySubjects.length > 0 && (
+              <>
+                Teaching: <strong>{facultySubjects.join(", ")}</strong>.{" "}
+              </>
+            )}
+            Manage student evaluations, mark attendance, resolve student grievances, and upload learning resources.
           </p>
 
           <div style={{ display: "flex", gap: "12px", marginTop: "20px" }}>
@@ -196,6 +256,79 @@ function FacultyDashboard() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Subject Attendance by Branch Overview */}
+      <div style={{
+        background: "#ffffff",
+        border: "1px solid var(--border)",
+        borderRadius: "var(--radius-xl)",
+        padding: "24px",
+        boxShadow: "var(--shadow-sm)"
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
+          <div>
+            <h2 style={{ margin: 0 }}>My Subject Attendance by Branch</h2>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.86rem", marginTop: 4 }}>
+              {facultySubjects.length > 0
+                ? `Showing Present & Absent counts for: ${facultySubjects.join(", ")}`
+                : "Assign your taught subjects in My Profile to track branch-wise attendance."}
+            </p>
+          </div>
+          <button
+            onClick={() => navigate("/attendance")}
+            style={{
+              padding: "9px 16px",
+              borderRadius: "var(--radius-md)",
+              background: "#059669",
+              color: "#ffffff",
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              cursor: "pointer"
+            }}
+          >
+            Open Attendance Desk →
+          </button>
+        </div>
+
+        {branchStats.length === 0 ? (
+          <div style={{ color: "var(--text-muted)", fontSize: "0.9rem", padding: "12px 0" }}>
+            {facultySubjects.length > 0
+              ? "No attendance records recorded yet for your taught subjects."
+              : "No subjects assigned yet."}
+          </div>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
+            {branchStats.map((b) => (
+              <div
+                key={b.branch}
+                onClick={() => navigate("/attendance")}
+                style={{
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-lg)",
+                  padding: "16px",
+                  background: "#f8fafc",
+                  cursor: "pointer"
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <strong style={{ fontSize: "1rem", color: "var(--text-primary)" }}>{b.branch}</strong>
+                  <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>
+                    {b.total} Students
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <span style={{ flex: 1, background: "#dcfce7", color: "#15803d", padding: "8px 10px", borderRadius: 8, fontWeight: 700, fontSize: "0.82rem", textAlign: "center" }}>
+                    ✓ {b.present} Present
+                  </span>
+                  <span style={{ flex: 1, background: "#ffe4e6", color: "#be123c", padding: "8px 10px", borderRadius: 8, fontWeight: 700, fontSize: "0.82rem", textAlign: "center" }}>
+                    ✕ {b.absent} Absent
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Faculty Tools Grid */}

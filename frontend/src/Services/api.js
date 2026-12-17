@@ -188,36 +188,99 @@ const INITIAL_FALLBACK_DATA = {
     {
       _id: "att-1",
       studentName: "Aman Verma",
+      department: "B.Tech CSE",
       subject: "Compiler Design",
       totalClasses: 40,
       attendedClasses: 35,
+      status: "Present",
       percentage: 87.5,
       createdAt: new Date().toISOString(),
     },
     {
       _id: "att-2",
-      studentName: "Aman Verma",
-      subject: "Computer Networks",
-      totalClasses: 36,
-      attendedClasses: 31,
-      percentage: 86.11,
+      studentName: "Priya Sharma",
+      department: "B.Tech IT",
+      subject: "Compiler Design",
+      totalClasses: 40,
+      attendedClasses: 34,
+      status: "Present",
+      percentage: 85.0,
       createdAt: new Date().toISOString(),
     },
     {
       _id: "att-3",
-      studentName: "Aman Verma",
-      subject: "Machine Learning",
-      totalClasses: 42,
-      attendedClasses: 38,
-      percentage: 90.48,
+      studentName: "Rahul Kumar",
+      department: "BCA",
+      subject: "Compiler Design",
+      totalClasses: 40,
+      attendedClasses: 25,
+      status: "Absent",
+      percentage: 62.5,
       createdAt: new Date().toISOString(),
     },
     {
       _id: "att-4",
+      studentName: "Sneha Patel",
+      department: "MCA",
+      subject: "Compiler Design",
+      totalClasses: 40,
+      attendedClasses: 36,
+      status: "Present",
+      percentage: 90.0,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      _id: "att-5",
       studentName: "Aman Verma",
+      department: "B.Tech CSE",
+      subject: "Operating Systems",
+      totalClasses: 38,
+      attendedClasses: 34,
+      status: "Present",
+      percentage: 89.47,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      _id: "att-6",
+      studentName: "Priya Sharma",
+      department: "B.Tech IT",
+      subject: "Operating Systems",
+      totalClasses: 38,
+      attendedClasses: 24,
+      status: "Absent",
+      percentage: 63.16,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      _id: "att-7",
+      studentName: "Aman Verma",
+      department: "B.Tech CSE",
+      subject: "Computer Networks",
+      totalClasses: 36,
+      attendedClasses: 31,
+      status: "Present",
+      percentage: 86.11,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      _id: "att-8",
+      studentName: "Aman Verma",
+      department: "B.Tech CSE",
+      subject: "Machine Learning",
+      totalClasses: 42,
+      attendedClasses: 38,
+      status: "Present",
+      percentage: 90.48,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      _id: "att-9",
+      studentName: "Aman Verma",
+      department: "B.Tech CSE",
       subject: "Web Technologies",
       totalClasses: 35,
       attendedClasses: 32,
+      status: "Present",
       percentage: 91.43,
       createdAt: new Date().toISOString(),
     },
@@ -337,6 +400,7 @@ const INITIAL_FALLBACK_DATA = {
       email: "faculty@campusconnect.edu",
       course: "Computer Science & Engineering",
       semester: "Professor & HOD",
+      subjects: ["Compiler Design", "Operating Systems"],
       role: "faculty",
       createdAt: new Date().toISOString(),
     },
@@ -346,6 +410,7 @@ const INITIAL_FALLBACK_DATA = {
       email: "ananya@campusconnect.edu",
       course: "Information Technology",
       semester: "Associate Professor",
+      subjects: ["Computer Networks", "Web Technologies"],
       role: "faculty",
       createdAt: new Date().toISOString(),
     },
@@ -355,6 +420,7 @@ const INITIAL_FALLBACK_DATA = {
       email: "vikram@campusconnect.edu",
       course: "Data Science & AI",
       semester: "Assistant Professor",
+      subjects: ["Machine Learning"],
       role: "faculty",
       createdAt: new Date().toISOString(),
     },
@@ -401,7 +467,9 @@ async function request(endpoint, options = {}, fallbackKey = null) {
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.message || "Request failed");
+      const httpErr = new Error(data.message || "Request failed");
+      httpErr.isHttpError = true;
+      throw httpErr;
     }
 
     // Cache successful GET data for offline readiness
@@ -410,6 +478,9 @@ async function request(endpoint, options = {}, fallbackKey = null) {
     }
     return { success: true, data };
   } catch (err) {
+    if (err.isHttpError) {
+      throw err;
+    }
     console.warn(`[API] Remote call to ${endpoint} failed, checking local state:`, err.message);
 
     // If GET and fallback available
@@ -471,15 +542,19 @@ export const api = {
     });
     if (res.success) return res.data;
 
-    // Local demo fallback authentication
+    // Local demo fallback authentication (only reached when backend is offline)
+    const localFaculty = getLocalFallback("faculty");
+    const localStudents = getLocalFallback("students");
     const users = [
-      { email: "admin@campusconnect.edu", role: "admin", name: "Campus Administrator", course: "Admin Office", semester: "Staff" },
-      { email: "faculty@campusconnect.edu", role: "faculty", name: "Dr. Rajesh Sharma", course: "Computer Science", semester: "HOD" },
-      { email: "student@campusconnect.edu", role: "student", name: "Aman Verma", course: "B.Tech CSE", semester: "6th" },
+      { email: "admin@campusconnect.edu", role: "admin", name: "Campus Administrator", course: "Admin Office", semester: "Staff", subjects: [] },
+      { email: "faculty@campusconnect.edu", role: "faculty", name: "Dr. Rajesh Sharma", course: "Computer Science", semester: "HOD", subjects: ["Compiler Design", "Operating Systems"] },
+      { email: "student@campusconnect.edu", role: "student", name: "Aman Verma", course: "B.Tech CSE", semester: "6th", subjects: [] },
+      ...localFaculty,
+      ...localStudents,
     ];
     const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (found) {
-      return { message: "Demo Login Success", user: { id: `demo_${found.role}`, ...found } };
+      return { message: "Demo Login Success", user: { id: found._id || `demo_${found.role}`, ...found } };
     }
     // Generic fallback for any email
     return {
@@ -490,6 +565,7 @@ export const api = {
         email,
         course: "Engineering",
         semester: "Current",
+        subjects: [],
         role: email.includes("admin") ? "admin" : email.includes("faculty") ? "faculty" : "student",
       },
     };
@@ -501,9 +577,21 @@ export const api = {
       body: JSON.stringify(userData),
     });
     if (res.success) return res.data;
+
+    const newUser = {
+      _id: `usr_${Date.now()}`,
+      id: `usr_${Date.now()}`,
+      ...userData,
+      role: "student",
+      createdAt: new Date().toISOString(),
+    };
+    const students = getLocalFallback("students");
+    if (!students.some((s) => s.email?.toLowerCase() === userData.email?.toLowerCase())) {
+      setLocalFallback("students", [newUser, ...students]);
+    }
     return {
       message: "Registration successful (Local Mode)",
-      user: { id: `usr_${Date.now()}`, ...userData },
+      user: newUser,
     };
   },
 
@@ -606,17 +694,41 @@ export const api = {
   },
 
   // Attendance
-  getAttendance: async (studentName = "") => {
-    const endpoint = studentName ? `/attendance?studentName=${encodeURIComponent(studentName)}` : "/attendance";
+  getAttendance: async (filter = "") => {
+    const params = new URLSearchParams();
+    let studentName = "";
+    let subjects = [];
+
+    if (typeof filter === "string") {
+      studentName = filter;
+    } else if (filter && typeof filter === "object") {
+      studentName = filter.studentName || "";
+      subjects = Array.isArray(filter.subjects) ? filter.subjects : [];
+    }
+
+    if (studentName) params.append("studentName", studentName);
+    if (subjects.length > 0) params.append("subjects", subjects.join(","));
+
+    const qs = params.toString();
+    const endpoint = qs ? `/attendance?${qs}` : "/attendance";
     const res = await request(endpoint, {}, "attendance");
     let list = res.data || [];
+
     if (studentName) {
       list = list.filter((a) => a.studentName?.toLowerCase().includes(studentName.toLowerCase()));
+    }
+    if (subjects.length > 0) {
+      const normalized = subjects.map((s) => s.trim().toLowerCase()).filter(Boolean);
+      list = list.filter((a) => normalized.includes(a.subject?.trim().toLowerCase()));
     }
     return list;
   },
   markAttendance: async (attendanceData) => {
     const res = await request("/attendance", { method: "POST", body: JSON.stringify(attendanceData) }, "attendance");
+    return res.data;
+  },
+  updateAttendance: async (id, attendanceData) => {
+    const res = await request(`/attendance/${id}`, { method: "PUT", body: JSON.stringify(attendanceData) }, "attendance");
     return res.data;
   },
   deleteAttendance: async (id) => {

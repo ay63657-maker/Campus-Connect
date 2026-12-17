@@ -117,7 +117,7 @@ function Sidebar() {
           </Link>
           <Link
             to="/admin/faculty"
-            className={`cc-sidebar-link ${isActive("/admin/faculty") ? "active" : ""}`}
+            className={`cc-sidebar-link ${location.pathname.startsWith("/admin/faculty") ? "active" : ""}`}
           >
             <span className="cc-sidebar-icon">👨‍🏫</span>
             <span>Manage Faculty</span>

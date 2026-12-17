@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "../Services/api";
 import "./ManageEvents.css";
 
 function ManageEvents() {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -288,9 +290,7 @@ function ManageEvents() {
 
         <button
           className="event-back-btn"
-          onClick={() => {
-            window.location.href = "/admin";
-          }}
+          onClick={() => navigate("/admin")}
         >
           ← Back to Admin
         </button>

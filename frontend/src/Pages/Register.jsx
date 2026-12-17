@@ -1,159 +1,241 @@
-import React, { useState } from "react";
+
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "../Services/api";
 import "./Register.css";
 
-function Register() {
+export default function Register() {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [course, setCourse] = useState("B.Tech CSE");
-  const [semester, setSemester] = useState("1st");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState("student");
+
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    rollNumber: "",
+    department: "",
+    semester: ""
+  });
+
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  const handleRegister = async (e) => {
+  const update = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (!name.trim() || !email.trim() || !password.trim()) {
-      toast.warning("Please fill all required fields");
-      return;
+    if (form.password.length < 8) {
+      return setError("Password must contain at least 8 characters.");
+    }
+
+    if (form.password !== form.confirmPassword) {
+      return setError("Passwords do not match.");
+    }
+
+    if (!form.name.trim() || !form.rollNumber.trim()) {
+      return setError("Please fill all required fields.");
     }
 
     try {
       setLoading(true);
-      const res = await api.register({
-        name: name.trim(),
-        email: email.trim(),
-        course,
-        semester,
-        password,
-        role,
+
+      await api.register({
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        rollNumber: form.rollNumber.trim(),
+        course: form.department,
+        semester: form.semester,
+        role: "student",
       });
 
-      toast.success("Account created successfully! Please sign in.");
-      navigate("/login");
+      toast.success("Registration successful! Please sign in.");
+      navigate("/login", {
+        state: { message: "Registration successful! Please login." },
+      });
     } catch (err) {
-      toast.error("Registration failed. Please check details.");
+      setError(
+        err.message ||
+        err.response?.data?.message ||
+        "Registration failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="register-page" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "30px 20px", background: "#f8fafc" }}>
-      <div style={{
-        background: "#ffffff",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--radius-xl)",
-        padding: "40px",
-        maxWidth: "520px",
-        width: "100%",
-        boxShadow: "var(--shadow-xl)"
-      }}>
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div className="cc-brand-icon" style={{ margin: "0 auto 12px" }}>CC</div>
-          <h1 style={{ fontSize: "1.75rem", margin: 0 }}>Join Campus Connect</h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", marginTop: 6 }}>
-            Create your unified student academic account
-          </p>
+    <div className="register-page">
+      <div className="register-card">
+
+        <div className="register-left">
+          <div className="brand">
+            <span className="brand-icon">🎓</span>
+            <span>Campus Connect</span>
+          </div>
+
+          <div className="welcome-content">
+            <span className="welcome-tag">YOUR FUTURE STARTS HERE</span>
+            <h1>Build Your<br />Future With Us.</h1>
+            <p>
+              Join Campus Connect and experience a smarter,
+              more connected academic journey.
+            </p>
+            <div className="feature">
+              <span>✓</span> Access academic resources
+            </div>
+            <div className="feature">
+              <span>✓</span> Track your attendance
+            </div>
+            <div className="feature">
+              <span>✓</span> Explore placement opportunities
+            </div>
+          </div>
+
+          <div className="left-footer">
+            © 2026 Campus Connect
+          </div>
         </div>
 
-        <form onSubmit={handleRegister}>
-          <div className="form-group">
-            <label>Full Name *</label>
-            <input
-              type="text"
-              placeholder="e.g. Aman Verma"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+        <div className="register-right">
+          <div className="form-heading">
+            <span className="form-label">STUDENT ACCOUNT</span>
+            <h2>Create Account</h2>
+            <p>Enter your details to get started.</p>
           </div>
 
-          <div className="form-group">
-            <label>College Email Address *</label>
-            <input
-              type="email"
-              placeholder="e.g. student@campusconnect.edu"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+          {error && <div className="register-error">{error}</div>}
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-            <div className="form-group">
-              <label>Course / Program *</label>
-              <select value={course} onChange={(e) => setCourse(e.target.value)}>
-                <option value="B.Tech CSE">B.Tech CSE</option>
-                <option value="B.Tech IT">B.Tech IT</option>
-                <option value="B.Tech ECE">B.Tech ECE</option>
-                <option value="BCA">BCA</option>
-                <option value="MCA">MCA</option>
-                <option value="MBA">MBA</option>
-              </select>
+          <form onSubmit={handleSubmit}>
+            <div className="field">
+              <label>Full Name *</label>
+              <input
+                name="name"
+                value={form.name}
+                onChange={update}
+                placeholder="Enter your full name"
+                required
+              />
             </div>
 
-            <div className="form-group">
-              <label>Current Semester *</label>
-              <select value={semester} onChange={(e) => setSemester(e.target.value)}>
-                {["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"].map((s) => (
-                  <option key={s} value={s}>{s} Semester</option>
+            <div className="field">
+              <label>Email Address *</label>
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={update}
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label>Roll Number *</label>
+              <input
+                name="rollNumber"
+                value={form.rollNumber}
+                onChange={update}
+                placeholder="Enter your roll number"
+                required
+              />
+            </div>
+
+           
+<div className="field">
+  <label>Course / Program *</label>
+  <select
+    name="department"
+    value={form.department}
+    onChange={update}
+    required
+  >
+    <option value="">Select Your Course</option>
+    <option value="BBA">BBA</option>
+    <option value="BCA">BCA</option>
+    <option value="MBA">MBA</option>
+    <option value="MCA">MCA</option>
+    <option value="B.Tech">B.Tech</option>
+    <option value="M.Tech">M.Tech</option>
+    <option value="B.Pharm">B.Pharm</option>
+    <option value="D.Pharm">D.Pharm</option>
+  </select>
+</div>
+
+
+            <div className="field">
+              <label>Semester *</label>
+              <select
+                name="semester"
+                value={form.semester}
+                onChange={update}
+                required
+              >
+                <option value="">Select Semester</option>
+                {[1,2,3,4,5,6,7,8].map(n => (
+                  <option key={n} value={n}>{n} Semester</option>
                 ))}
               </select>
             </div>
-          </div>
 
-          <div className="form-group">
-            <label>Account Role *</label>
-            <select value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="student">Student Account</option>
-              <option value="faculty">Faculty Account</option>
-            </select>
-          </div>
+            <div className="field">
+              <label>Password *</label>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={form.password}
+                onChange={update}
+                placeholder="Minimum 8 characters"
+                minLength={8}
+                required
+              />
+            </div>
 
-          <div className="form-group">
-            <label>Create Password *</label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+            <div className="field">
+              <label>Confirm Password *</label>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="confirmPassword"
+                value={form.confirmPassword}
+                onChange={update}
+                placeholder="Confirm your password"
+                required
+              />
+            </div>
 
-          <button
-            type="submit"
-            style={{
-              width: "100%",
-              padding: "12px",
-              borderRadius: "var(--radius-md)",
-              background: "var(--primary)",
-              color: "#ffffff",
-              fontWeight: 700,
-              fontSize: "0.95rem",
-              marginTop: 10,
-              boxShadow: "0 4px 14px var(--primary-glow)"
-            }}
-            disabled={loading}
-          >
-            {loading ? "Creating Account..." : "Complete Registration →"}
-          </button>
-        </form>
+            <label className="show-password">
+              <input
+                type="checkbox"
+                checked={showPassword}
+                onChange={e => setShowPassword(e.target.checked)}
+              />
+              Show password
+            </label>
 
-        <div style={{ textAlign: "center", marginTop: 24, fontSize: "0.88rem", color: "var(--text-secondary)" }}>
-          Already have an account?{" "}
-          <Link to="/login" style={{ fontWeight: 700, color: "var(--primary)" }}>
-            Sign In
-          </Link>
+            <button
+              type="submit"
+              className="register-btn"
+              disabled={loading}
+            >
+              {loading ? "Creating Account..." : "Create Account →"}
+            </button>
+          </form>
+
+          <p className="login-link">
+            Already have an account? <Link to="/login">Sign In</Link>
+          </p>
+
+          <p className="admin-note">
+            Faculty accounts are created by the College Admin.
+          </p>
         </div>
       </div>
     </div>
   );
 }
-
-export default Register;
